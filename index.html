@@ -1012,6 +1012,307 @@
 
             </div>
         </div>
+
+        <script>
+            const slider = document.getElementById('slider-valor');
+            const display = document.getElementById('display-value');
+            slider.oninput = () => display.innerText = `R$ ${parseInt(slider.value).toLocaleString('pt-BR')}`;
+
+            function nextStep(step) {
+                document.querySelectorAll('.step-content').forEach(section => {
+                    section.classList.remove('active');
+                });
+
+                const targetStep = document.getElementById(`step-${step}`);
+                if (!targetStep) return;
+
+                targetStep.classList.add('active');
+
+                for (let i = 1; i <= 2; i++) {
+                    const label = document.getElementById(`step-${i}-label`);
+                    if (label) {
+                        label.style.color = (i === step) ? '#EF6B22' : '#d1d5db';
+                    }
+                }
+            }
+
+            // --- VALIDADO CPF ---
+            function validarCPF(cpf) {
+                cpf = cpf.replace(/[^\d]+/g, '');
+                if (cpf == '' || cpf.length != 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+                let add = 0;
+                for (let i = 0; i < 9; i++) add += parseInt(cpf.charAt(i)) * (10 - i);
+                let rev = 11 - (add % 11);
+                if (rev == 10 || rev == 11) rev = 0;
+                if (rev != parseInt(cpf.charAt(9))) return false;
+                add = 0;
+                for (let i = 0; i < 10; i++) add += parseInt(cpf.charAt(i)) * (11 - i);
+                rev = 11 - (add % 11);
+                if (rev == 10 || rev == 11) rev = 0;
+                if (rev != parseInt(cpf.charAt(10))) return false;
+                return true;
+            }
+
+            // --- VALIDADOR DATA E MAIORIDADE (18 anos) ---
+            function validarDataEMaioridade(dataString) {
+                if (dataString.length < 10) return false;
+                const parts = dataString.split("/");
+                const day = parseInt(parts[0], 10);
+                const month = parseInt(parts[1], 10);
+                const year = parseInt(parts[2], 10);
+
+                if (year < 1900 || year > new Date().getFullYear()) return false;
+                if (month == 0 || month > 12) return false;
+
+                const monthLength = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+                if (year % 400 == 0 || (year % 100 != 0 && year % 4 == 0)) monthLength[1] = 29;
+                if (!(day > 0 && day <= monthLength[month - 1])) return false;
+
+                // Checar maioridade
+                const hoje = new Date();
+                let idade = hoje.getFullYear() - year;
+                const m = hoje.getMonth() - (month - 1);
+                if (m < 0 || (m === 0 && hoje.getDate() < day)) idade--;
+
+                return idade >= 18;
+            }
+
+            const validateRealTime = () => {
+                const nomeInput = document.getElementById('nome');
+                const cpfInput = document.getElementById('cpf');
+                const dataInput = document.getElementById('data_nascimento');
+                const cepInput = document.getElementById('cep');
+                const whatsappInput = document.getElementById('whatsapp');
+                const estadoInput = document.getElementById('estado');
+                const cidadeInput = document.getElementById('cidade');
+
+                const nome = nomeInput.value.trim();
+                const cpfValue = cpfInput.value.replace(/\D/g, '');
+                const dataValue = dataInput.value;
+                const cepValue = cepInput.value.replace(/\D/g, '');
+                const whatsappValue = whatsappInput.value.replace(/\D/g, '');
+
+                const isNome = nome.includes(' ') && nome.length > 5;
+                const isCpf = validarCPF(cpfValue);
+                const isData = validarDataEMaioridade(dataValue);
+                const isCep = cepValue.length === 8;
+                const isWhatsapp = whatsappValue.length === 10 || whatsappValue.length === 11;
+                const isEstado = estadoInput.value !== '';
+                const isCidade = cidadeInput.value.trim().length >= 2;
+
+                // Controle das mensagens de erro e cores
+                const errorNome = document.getElementById('error-nome');
+                const errorCpf = document.getElementById('error-cpf');
+                const errorData = document.getElementById('error-data');
+                const errorCep = document.getElementById('error-cep');
+
+                // Nome
+                if (nome.length > 0 && !isNome) {
+                    nomeInput.classList.add('input-error');
+                    errorNome.style.display = 'block';
+                } else {
+                    nomeInput.classList.remove('input-error');
+                    nomeInput.classList.toggle('input-success', isNome);
+                    errorNome.style.display = 'none';
+                }
+
+                // CPF
+                if (cpfValue.length === 11 && !isCpf) {
+                    cpfInput.classList.add('input-error');
+                    errorCpf.style.display = 'block';
+                } else {
+                    cpfInput.classList.remove('input-error');
+                    cpfInput.classList.toggle('input-success', isCpf);
+                    errorCpf.style.display = 'none';
+                }
+
+                // Data
+                if (dataValue.length === 10 && !isData) {
+                    dataInput.classList.add('input-error');
+                    errorData.style.display = 'block';
+                } else {
+                    dataInput.classList.remove('input-error');
+                    dataInput.classList.toggle('input-success', isData);
+                    errorData.style.display = 'none';
+                }
+
+                // CEP
+                if (cepValue.length > 0 && cepValue.length < 8) {
+                    cepInput.classList.add('input-error');
+                    errorCep.style.display = 'block';
+                } else {
+                    cepInput.classList.remove('input-error');
+                    cepInput.classList.toggle('input-success', isCep);
+                    errorCep.style.display = 'none';
+                }
+
+                const btn = document.getElementById('btn-final');
+                if (isNome && isCpf && isData && isCep && isWhatsapp && isEstado && isCidade) {
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                } else {
+                    btn.disabled = true;
+                    btn.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            };
+
+            ['nome', 'cpf', 'data_nascimento', 'cep', 'whatsapp', 'cidade'].forEach(id => {
+                document.getElementById(id).addEventListener('input', validateRealTime);
+            });
+
+            document.getElementById('estado').addEventListener('change', validateRealTime);
+
+            const mask = (id, fn) => document.getElementById(id).addEventListener('input', e => e.target.value = fn(e.target.value));
+            mask('cpf', v => v.replace(/\D/g, "").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2"));
+            mask('data_nascimento', v => v.replace(/\D/g, "").replace(/(\d{2})(\d)/, "$1/$2").replace(/(\d{2})(\d)/, "$1/$2").replace(/(\d{4})(\d)/, "$1"));
+            mask('whatsapp', v => v.replace(/\D/g, "").replace(/^(\d{2})(\d)/g, "($1) $2").replace(/(\d)(\d{4})$/, "$1-$2"));
+
+            const selUF = document.getElementById('estado');
+            const dlCid = document.getElementById('lista-cidades');
+
+            fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados?orderBy=nome')
+                .then(r => r.json()).then(ufs => ufs.forEach(u => selUF.innerHTML += `<option value="${u.sigla}">${u.nome}</option>`));
+
+            selUF.onchange = () => {
+                dlCid.innerHTML = "";
+                if (!selUF.value) return;
+                fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${selUF.value}/municipios`)
+                    .then(r => r.json()).then(cids => cids.forEach(c => dlCid.innerHTML += `<option value="${c.nome}">`));
+            };
+
+            document.getElementById('cep').addEventListener('blur', function () {
+                const v = this.value.replace(/\D/g, '');
+                if (v.length === 8) {
+                    fetch(`https://viacep.com.br/ws/${v}/json/`).then(r => r.json()).then(d => {
+                        if (!d.erro) {
+                            document.getElementById('address_fields').classList.remove('hidden');
+                            selUF.value = d.uf; selUF.dispatchEvent(new Event('change'));
+                            document.getElementById('cidade').value = d.localidade;
+                            validateRealTime();
+                        }
+                    });
+                }
+            });
+
+            document.getElementById('manual_cep').onclick = () => document.getElementById('address_fields').classList.toggle('hidden');
+
+            async function finalizar() {
+                const btnFinal = document.getElementById('btn-final');
+
+                // Evita cliques duplos durante o envio
+                btnFinal.disabled = true;
+                btnFinal.innerText = "ENVIANDO...";
+
+                // --- 1. CONFIGURAÇÕES DOS WEBHOOKS ---
+                const BITRIX_CONTACT_WEBHOOK = 'https://crefaz.bitrix24.com.br/rest/222644/289ulk17spxs15pm/crm.contact.add.json';
+                const BITRIX_DEAL_WEBHOOK = 'https://crefaz.bitrix24.com.br/rest/222644/flmlbp8qlvbc31hb/crm.deal.add.json';
+
+                // --- 2. COLETA DOS DADOS DO SEU FORMULÁRIO ---
+                const nomeCompleto = document.getElementById('nome').value;
+                const cpfLimpo = document.getElementById('cpf').value.replace(/\D/g, '');
+                const telefoneLimpo = document.getElementById('whatsapp').value.replace(/\D/g, '');
+                const valorSolicitado = document.getElementById('slider-valor').value;
+                const dataNascimento = document.getElementById('data_nascimento').value;
+                const cidade = document.getElementById('cidade').value;
+                const estado = document.getElementById('estado').value;
+                const cep = document.getElementById('cep').value;
+
+                // --- nascimento corrigido para o bitrix
+                const dataInput = document.getElementById('data_nascimento').value;
+                // Converte DD/MM/AAAA para AAAA-MM-DD
+                const partesData = dataInput.split('/');
+                const dataFormatada = `${partesData[2]}-${partesData[1]}-${partesData[0]}`;
+                // Cria o formato completo esperado pelo Bitrix: 2026-03-04T03:00:00+03:00
+                const dataParaBitrix = `${dataFormatada}T12:00:00-03:00`;
+
+                // Lógica de Nome e Sobrenome
+                const partesNome = nomeCompleto.split(' ');
+                const primeiroNome = partesNome[0];
+                const sobrenome = partesNome.slice(1).join(' ');
+
+                // --- MAPEAMENTO "DE-PARA" DA UF ---
+                const mapeamentoUF = {
+                    "PR": "33081",
+                    "SP": "33099",
+                    "RS": "33091",
+                    "CE": "33061",
+                    "BA": "33059",
+                    "RJ": "33087",
+                    "PE": "33083"
+                };
+                // Captura a UF e converte para o ID do Bitrix
+                const ufSelecionada = document.getElementById('estado').value;
+                const ufBitrix = mapeamentoUF[ufSelecionada] || "0";
+
+                try {
+                    // --- 3. CRIAÇÃO DO CONTATO (crm.contact.add) ---
+                    const responseContato = await fetch(BITRIX_CONTACT_WEBHOOK, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            fields: {
+                                "NAME": primeiroNome,
+                                "LAST_NAME": sobrenome,
+                                "SOURCE_ID": "UC_K1GCA2",
+                                "UF_CRM_5EBDB7B743777": cpfLimpo, // CPF no Contato
+                                "ASSIGNED_BY_ID": "222644",
+                                "PHONE": [{ "VALUE": telefoneLimpo, "VALUE_TYPE": "WORK" }]
+                            }
+                        })
+                    });
+
+                    const dadosContato = await responseContato.json();
+                    const contactId = dadosContato.result;
+
+                    if (!contactId) throw new Error("Falha ao criar contato no Bitrix");
+
+                    // --- 4. CRIAÇÃO DO NEGÓCIO (crm.deal.add) ---
+                    const responseNegocio = await fetch(BITRIX_DEAL_WEBHOOK, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            fields: {
+                                "TITLE": `CP AUTO - ${nomeCompleto}`,
+                                "CATEGORY_ID": "12", // Pipeline CP AUTO
+                                "STAGE_ID": "C12:NEW",
+                                "CONTACT_ID": contactId, // Vínculo com o contato criado acima
+                                "SOURCE_ID": "UC_K1GCA2",
+                                "ASSIGNED_BY_ID": "222644",
+                                "UF_CRM_1591213349": cpfLimpo, // CPF no Negócio
+                                "UF_CRM_61A9FEAF941FA": cidade,
+                                "UF_CRM_1590260036": ufBitrix,
+                                "UF_CRM_1635258404221": "215172", // Origem do cliente
+                                "UF_CRM_1635257418070": "243740", // Tabulação
+                                "UF_CRM_1592244200": "Landing Page Teste - CP Auto Exclusivo", // Base
+                                "UF_CRM_1590265456": dataParaBitrix, // Data de Nascimento
+                                "COMMENTS": `Solicitação via Web\nValor: R$ ${valorSolicitado}\nNascimento: ${dataNascimento}\nCEP: ${cep}`
+                            }
+                        })
+                    });
+
+                    const dadosNegocio = await responseNegocio.json();
+
+                    if (dadosNegocio.result) {
+                        const successMessage = document.getElementById('success-message');
+
+                        if (successMessage) {
+                            successMessage.hidden = false;
+                        }
+
+                        btnFinal.innerText = "SOLICITAÇÃO ENVIADA";
+                    } else {
+                        throw new Error("Falha ao criar negócio no Bitrix");
+                    }
+
+                } catch (erro) {
+                    console.error("Erro na integração:", erro);
+                    alert('Erro ao enviar dados. Tente novamente mais tarde.');
+                    btnFinal.disabled = false;
+                    btnFinal.innerText = "Solicitar Agora";
+                }
+            }
+
+        </script>
     </section>
 
     <!-- FAQ -->
@@ -1214,9 +1515,7 @@
                 text-decoration: none;
             }
 
-            .legal-tag {
-                padding: 0 30px;
-            }
+
 
             .legal-tag p {
                 font-size: 12px;
@@ -1360,6 +1659,10 @@
                     justify-content: center;
                 }
 
+                .legal-tag {
+                    padding: 0 30px;
+                }
+
                 .logo-footer {
                     padding: 0;
                     width: 110px;
@@ -1479,306 +1782,7 @@
         </div>
     </section>
 
-    <script>
-        const slider = document.getElementById('slider-valor');
-        const display = document.getElementById('display-value');
-        slider.oninput = () => display.innerText = `R$ ${parseInt(slider.value).toLocaleString('pt-BR')}`;
 
-        function nextStep(step) {
-            document.querySelectorAll('.step-content').forEach(section => {
-                section.classList.remove('active');
-            });
-
-            const targetStep = document.getElementById(`step-${step}`);
-            if (!targetStep) return;
-
-            targetStep.classList.add('active');
-
-            for (let i = 1; i <= 2; i++) {
-                const label = document.getElementById(`step-${i}-label`);
-                if (label) {
-                    label.style.color = (i === step) ? '#EF6B22' : '#d1d5db';
-                }
-            }
-        }
-
-        // --- VALIDADO CPF ---
-        function validarCPF(cpf) {
-            cpf = cpf.replace(/[^\d]+/g, '');
-            if (cpf == '' || cpf.length != 11 || /^(\d)\1{10}$/.test(cpf)) return false;
-            let add = 0;
-            for (let i = 0; i < 9; i++) add += parseInt(cpf.charAt(i)) * (10 - i);
-            let rev = 11 - (add % 11);
-            if (rev == 10 || rev == 11) rev = 0;
-            if (rev != parseInt(cpf.charAt(9))) return false;
-            add = 0;
-            for (let i = 0; i < 10; i++) add += parseInt(cpf.charAt(i)) * (11 - i);
-            rev = 11 - (add % 11);
-            if (rev == 10 || rev == 11) rev = 0;
-            if (rev != parseInt(cpf.charAt(10))) return false;
-            return true;
-        }
-
-        // --- VALIDADOR DATA E MAIORIDADE (18 anos) ---
-        function validarDataEMaioridade(dataString) {
-            if (dataString.length < 10) return false;
-            const parts = dataString.split("/");
-            const day = parseInt(parts[0], 10);
-            const month = parseInt(parts[1], 10);
-            const year = parseInt(parts[2], 10);
-
-            if (year < 1900 || year > new Date().getFullYear()) return false;
-            if (month == 0 || month > 12) return false;
-
-            const monthLength = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-            if (year % 400 == 0 || (year % 100 != 0 && year % 4 == 0)) monthLength[1] = 29;
-            if (!(day > 0 && day <= monthLength[month - 1])) return false;
-
-            // Checar maioridade
-            const hoje = new Date();
-            let idade = hoje.getFullYear() - year;
-            const m = hoje.getMonth() - (month - 1);
-            if (m < 0 || (m === 0 && hoje.getDate() < day)) idade--;
-
-            return idade >= 18;
-        }
-
-        const validateRealTime = () => {
-            const nomeInput = document.getElementById('nome');
-            const cpfInput = document.getElementById('cpf');
-            const dataInput = document.getElementById('data_nascimento');
-            const cepInput = document.getElementById('cep');
-            const whatsappInput = document.getElementById('whatsapp');
-            const estadoInput = document.getElementById('estado');
-            const cidadeInput = document.getElementById('cidade');
-
-            const nome = nomeInput.value.trim();
-            const cpfValue = cpfInput.value.replace(/\D/g, '');
-            const dataValue = dataInput.value;
-            const cepValue = cepInput.value.replace(/\D/g, '');
-            const whatsappValue = whatsappInput.value.replace(/\D/g, '');
-
-            const isNome = nome.includes(' ') && nome.length > 5;
-            const isCpf = validarCPF(cpfValue);
-            const isData = validarDataEMaioridade(dataValue);
-            const isCep = cepValue.length === 8;
-            const isWhatsapp = whatsappValue.length === 10 || whatsappValue.length === 11;
-            const isEstado = estadoInput.value !== '';
-            const isCidade = cidadeInput.value.trim().length >= 2;
-
-            // Controle das mensagens de erro e cores
-            const errorNome = document.getElementById('error-nome');
-            const errorCpf = document.getElementById('error-cpf');
-            const errorData = document.getElementById('error-data');
-            const errorCep = document.getElementById('error-cep');
-
-            // Nome
-            if (nome.length > 0 && !isNome) {
-                nomeInput.classList.add('input-error');
-                errorNome.style.display = 'block';
-            } else {
-                nomeInput.classList.remove('input-error');
-                nomeInput.classList.toggle('input-success', isNome);
-                errorNome.style.display = 'none';
-            }
-
-            // CPF
-            if (cpfValue.length === 11 && !isCpf) {
-                cpfInput.classList.add('input-error');
-                errorCpf.style.display = 'block';
-            } else {
-                cpfInput.classList.remove('input-error');
-                cpfInput.classList.toggle('input-success', isCpf);
-                errorCpf.style.display = 'none';
-            }
-
-            // Data
-            if (dataValue.length === 10 && !isData) {
-                dataInput.classList.add('input-error');
-                errorData.style.display = 'block';
-            } else {
-                dataInput.classList.remove('input-error');
-                dataInput.classList.toggle('input-success', isData);
-                errorData.style.display = 'none';
-            }
-
-            // CEP
-            if (cepValue.length > 0 && cepValue.length < 8) {
-                cepInput.classList.add('input-error');
-                errorCep.style.display = 'block';
-            } else {
-                cepInput.classList.remove('input-error');
-                cepInput.classList.toggle('input-success', isCep);
-                errorCep.style.display = 'none';
-            }
-
-            const btn = document.getElementById('btn-final');
-            if (isNome && isCpf && isData && isCep && isWhatsapp && isEstado && isCidade) {
-                btn.disabled = false;
-                btn.classList.remove('opacity-50', 'cursor-not-allowed');
-            } else {
-                btn.disabled = true;
-                btn.classList.add('opacity-50', 'cursor-not-allowed');
-            }
-        };
-
-        ['nome', 'cpf', 'data_nascimento', 'cep', 'whatsapp', 'cidade'].forEach(id => {
-            document.getElementById(id).addEventListener('input', validateRealTime);
-        });
-
-        document.getElementById('estado').addEventListener('change', validateRealTime);
-
-        const mask = (id, fn) => document.getElementById(id).addEventListener('input', e => e.target.value = fn(e.target.value));
-        mask('cpf', v => v.replace(/\D/g, "").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2"));
-        mask('data_nascimento', v => v.replace(/\D/g, "").replace(/(\d{2})(\d)/, "$1/$2").replace(/(\d{2})(\d)/, "$1/$2").replace(/(\d{4})(\d)/, "$1"));
-        mask('whatsapp', v => v.replace(/\D/g, "").replace(/^(\d{2})(\d)/g, "($1) $2").replace(/(\d)(\d{4})$/, "$1-$2"));
-
-        const selUF = document.getElementById('estado');
-        const dlCid = document.getElementById('lista-cidades');
-
-        fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados?orderBy=nome')
-            .then(r => r.json()).then(ufs => ufs.forEach(u => selUF.innerHTML += `<option value="${u.sigla}">${u.nome}</option>`));
-
-        selUF.onchange = () => {
-            dlCid.innerHTML = "";
-            if (!selUF.value) return;
-            fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${selUF.value}/municipios`)
-                .then(r => r.json()).then(cids => cids.forEach(c => dlCid.innerHTML += `<option value="${c.nome}">`));
-        };
-
-        document.getElementById('cep').addEventListener('blur', function () {
-            const v = this.value.replace(/\D/g, '');
-            if (v.length === 8) {
-                fetch(`https://viacep.com.br/ws/${v}/json/`).then(r => r.json()).then(d => {
-                    if (!d.erro) {
-                        document.getElementById('address_fields').classList.remove('hidden');
-                        selUF.value = d.uf; selUF.dispatchEvent(new Event('change'));
-                        document.getElementById('cidade').value = d.localidade;
-                        validateRealTime();
-                    }
-                });
-            }
-        });
-
-        document.getElementById('manual_cep').onclick = () => document.getElementById('address_fields').classList.toggle('hidden');
-
-        async function finalizar() {
-            const btnFinal = document.getElementById('btn-final');
-
-            // Evita cliques duplos durante o envio
-            btnFinal.disabled = true;
-            btnFinal.innerText = "ENVIANDO...";
-
-            // --- 1. CONFIGURAÇÕES DOS WEBHOOKS ---
-            const BITRIX_CONTACT_WEBHOOK = 'https://crefaz.bitrix24.com.br/rest/222644/289ulk17spxs15pm/crm.contact.add.json';
-            const BITRIX_DEAL_WEBHOOK = 'https://crefaz.bitrix24.com.br/rest/222644/flmlbp8qlvbc31hb/crm.deal.add.json';
-
-            // --- 2. COLETA DOS DADOS DO SEU FORMULÁRIO ---
-            const nomeCompleto = document.getElementById('nome').value;
-            const cpfLimpo = document.getElementById('cpf').value.replace(/\D/g, '');
-            const telefoneLimpo = document.getElementById('whatsapp').value.replace(/\D/g, '');
-            const valorSolicitado = document.getElementById('slider-valor').value;
-            const dataNascimento = document.getElementById('data_nascimento').value;
-            const cidade = document.getElementById('cidade').value;
-            const estado = document.getElementById('estado').value;
-            const cep = document.getElementById('cep').value;
-
-            // --- nascimento corrigido para o bitrix
-            const dataInput = document.getElementById('data_nascimento').value;
-            // Converte DD/MM/AAAA para AAAA-MM-DD
-            const partesData = dataInput.split('/');
-            const dataFormatada = `${partesData[2]}-${partesData[1]}-${partesData[0]}`;
-            // Cria o formato completo esperado pelo Bitrix: 2026-03-04T03:00:00+03:00
-            const dataParaBitrix = `${dataFormatada}T12:00:00-03:00`;
-
-            // Lógica de Nome e Sobrenome
-            const partesNome = nomeCompleto.split(' ');
-            const primeiroNome = partesNome[0];
-            const sobrenome = partesNome.slice(1).join(' ');
-
-            // --- MAPEAMENTO "DE-PARA" DA UF ---
-            const mapeamentoUF = {
-                "PR": "33081",
-                "SP": "33099",
-                "RS": "33091",
-                "CE": "33061",
-                "BA": "33059",
-                "RJ": "33087",
-                "PE": "33083"
-            };
-            // Captura a UF e converte para o ID do Bitrix
-            const ufSelecionada = document.getElementById('estado').value;
-            const ufBitrix = mapeamentoUF[ufSelecionada] || "0";
-
-            try {
-                // --- 3. CRIAÇÃO DO CONTATO (crm.contact.add) ---
-                const responseContato = await fetch(BITRIX_CONTACT_WEBHOOK, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        fields: {
-                            "NAME": primeiroNome,
-                            "LAST_NAME": sobrenome,
-                            "SOURCE_ID": "UC_K1GCA2",
-                            "UF_CRM_5EBDB7B743777": cpfLimpo, // CPF no Contato
-                            "ASSIGNED_BY_ID": "222644",
-                            "PHONE": [{ "VALUE": telefoneLimpo, "VALUE_TYPE": "WORK" }]
-                        }
-                    })
-                });
-
-                const dadosContato = await responseContato.json();
-                const contactId = dadosContato.result;
-
-                if (!contactId) throw new Error("Falha ao criar contato no Bitrix");
-
-                // --- 4. CRIAÇÃO DO NEGÓCIO (crm.deal.add) ---
-                const responseNegocio = await fetch(BITRIX_DEAL_WEBHOOK, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        fields: {
-                            "TITLE": `CP AUTO - ${nomeCompleto}`,
-                            "CATEGORY_ID": "12", // Pipeline CP AUTO
-                            "STAGE_ID": "C12:NEW",
-                            "CONTACT_ID": contactId, // Vínculo com o contato criado acima
-                            "SOURCE_ID": "UC_K1GCA2",
-                            "ASSIGNED_BY_ID": "222644",
-                            "UF_CRM_1591213349": cpfLimpo, // CPF no Negócio
-                            "UF_CRM_61A9FEAF941FA": cidade,
-                            "UF_CRM_1590260036": ufBitrix,
-                            "UF_CRM_1635258404221": "215172", // Origem do cliente
-                            "UF_CRM_1635257418070": "243740", // Tabulação
-                            "UF_CRM_1592244200": "Landing Page Teste - CP Auto Exclusivo", // Base
-                            "UF_CRM_1590265456": dataParaBitrix, // Data de Nascimento
-                            "COMMENTS": `Solicitação via Web\nValor: R$ ${valorSolicitado}\nNascimento: ${dataNascimento}\nCEP: ${cep}`
-                        }
-                    })
-                });
-
-                const dadosNegocio = await responseNegocio.json();
-
-                if (dadosNegocio.result) {
-                    const successMessage = document.getElementById('success-message');
-
-                    if (successMessage) {
-                        successMessage.hidden = false;
-                    }
-
-                    btnFinal.innerText = "SOLICITAÇÃO ENVIADA";
-                } else {
-                    throw new Error("Falha ao criar negócio no Bitrix");
-                }
-
-            } catch (erro) {
-                console.error("Erro na integração:", erro);
-                alert('Erro ao enviar dados. Tente novamente mais tarde.');
-                btnFinal.disabled = false;
-                btnFinal.innerText = "Solicitar Agora";
-            }
-        }
-
-    </script>
 
 </body>
 
