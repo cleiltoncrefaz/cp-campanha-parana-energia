@@ -515,18 +515,27 @@
             }
 
             /* FORMULARIO */
+
             .form-box {
                 grid-area: form;
                 background: #fff;
-                color: #163056;
+                color: var(--azul-crefaz);
                 padding: 40px;
                 border-radius: 30px;
                 position: relative;
+                height: stretch;
+                display: block;
+                align-content: center;
             }
 
             .form-box h4 {
-                padding: 20px 0;
+                padding: 10px 0;
                 margin: 0;
+                color: var(--laranja-crefaz);
+            }
+
+            .form-box h3 {
+                max-width: 500px;
             }
 
             .form-buttons {
@@ -586,6 +595,7 @@
                 gap: 20px;
                 width: 100%;
                 color: #d1d5db;
+                display: none;
             }
 
             .credit-slider {
@@ -719,7 +729,7 @@
                     display: flex;
                     flex-direction: column;
                     padding: 160px 0 0 0;
-                    gap: 40px;
+                    gap: 30px;
                 }
 
                 .hero-content {
@@ -743,7 +753,7 @@
 
 
                 #hero h2 {
-                    font-size: 2.1rem;
+                    font-size: 2rem;
                     color: #fff;
                     padding: 0 0 10px 0;
                 }
@@ -773,10 +783,17 @@
                 .form-box {
                     padding: 20px;
                     border-radius: 20px;
+                    text-align: center;
                 }
 
                 .form-box h3 {
                     font-size: 1.2rem;
+                    line-height: 1.4;
+                    margin: 0;
+                }
+
+                .form-box h4 {
+                    font: 1.5rem;
                 }
 
                 .text-slider-header,
@@ -827,28 +844,24 @@
                     width: 200px;
                     top: 100px;
                     left: 0;
-                    animation-delay: 1.5s;
                 }
 
                 .cedula2 {
                     width: 230px;
                     right: 0;
                     top: 0;
-                    animation-delay: 3s;
                 }
 
                 .cedula3 {
                     width: 250px;
                     bottom: -50px;
                     left: 0;
-                    animation-delay: 4.5s;
                 }
 
                 .cedula4 {
                     width: 350px;
-                    bottom: 0px;
+                    bottom: -20px;
                     right: 0;
-                    animation-delay: 4.5s;
                 }
 
                 @keyframes floatMoney {
@@ -1433,8 +1446,8 @@
                 </div>
 
                 <p class="faq-answer">Você pode pegar de R$ 400 até R$ 1.500 e pagar em até 24x na sua conta de luz. Pra
-                    simular, precisa de uma conta de luz no seu nome, do mesmo endereço há pelo menos 3 meses, e ter
-                    consumo mínimo de R$ 40, beleza?! </p>
+                    simular, precisa de uma conta de luz no seu nome do mesmo endereço há pelo menos 3 meses, beleza?!
+                </p>
             </div>
 
             <!-- FAQ Item 2 -->
